@@ -16,7 +16,7 @@ jobs:
       - name: Build Capacitor Android Project
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "برنامج حساب الديون" "com.najdi.debtledger" --web-dir www
           npx cap add android
           cd android
