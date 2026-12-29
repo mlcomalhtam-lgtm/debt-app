@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <meta name="application-name" content="برنامج حساب الديون" />
+  <title>برنامج حساب الديون</title>
+  <style>
+    :root {
+      color-scheme: light only;
+      supported-color-schemes: light only;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(0, 0, 0, 0.14);
+    }
+    html, body {
+      margin: 0;
+      padding: 6px;
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    .app-container {
+      max-width: 960px;
+      margin: 0 auto;
+      background-color: #ffffff !important;
+      border: 1.5px solid #475569;
+    }
+
+    .ui-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .ui-icon-lg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* الشاشة الأولى */
+    .home-title-banner {
+      background-color: #b4cbd4 !important;
+      color: #000000 !important;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      padding: 12px 10px;
+      border-bottom: 1px solid #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .home-choices-row {
+      display: flex;
+      width: 100%;
+    }
+    .home-choice-left {
+      flex: 1 1 50%;
+      background-color: #e6f0d8 !important;
+      color: #000000 !important;
+      border: none;
+      border-left: 1px solid #94a3b8;
+      padding: 16px 10px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .home-choice-right {
+      flex: 1 1 50%;
+      background-color: #e89999 !important;
+      color: #000000 !important;
+      border: none;
+      padding: 16px 10px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .home-choice-left:active,
+    .home-choice-right:active {
+      filter: brightness(0.92);
+    }
+    .home-preview-strip {
+      display: flex;
+      width: 100%;
+      min-height: 44px;
+      border-top: 1px solid #94a3b8;
+      background-color: #ffffff !important;
+    }
+    .home-strip-cell {
+      flex: 1 1 50%;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-left: 1px solid #cbd5e1;
+    }
+    .home-bottom-divider {
+      height: 10px;
+      background-color: #5d737e !important;
+      width: 100%;
+    }
+
+    /* الشاشة الثانية */
+    .ledger-view {
+      display: none;
+      width: 100%;
+    }
+    .ledger-view.active {
+      display: block;
+    }
+
+    .ledger-top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      background-color: #eef2f6 !important;
+      border-bottom: 1px solid #94a3b8;
+      font-size: 14px;
+      font-weight: 700;
+      color: #000000 !important;
+    }
+    .nav-home-btn {
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border: 1px solid #1e293b;
+      border-radius: 4px;
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background-color: #ffffff !important;
+    }
+    .ledger-table th,
+    .ledger-table td {
+      border: 1px solid #94a3b8;
+      text-align: center;
+      vertical-align: middle;
+      padding: 6px 5px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #000000 !important;
+      word-break: break-word;
+    }
+    .ledger-header-row th {
+      background-color: #c2d6dc !important;
+      font-size: 18px;
+      padding: 8px 5px;
+    }
+    .ledger-entry-row td {
+      background-color: #ffffff !important;
+    }
+
+    .amount-cell-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+    .amount-value-text {
+      flex: 1 1 auto;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #000000 !important;
+    }
+    .row-actions-group {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .edit-acc-btn {
+      background-color: #fef08a !important;
+      color: #000000 !important;
+      border: 1px solid #854d0e;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      cursor: pointer;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.15;
+    }
+    .del-acc-btn {
+      background-color: #ff0000 !important;
+      color: #ffffff !important;
+      border: 1px solid #991b1b;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      cursor: pointer;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.15;
+    }
+    .date-cell-btn {
+      background-color: transparent !important;
+      color: #000000 !important;
+      border: none;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 2px;
+      cursor: pointer;
+      display: block;
+      width: 100%;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .date-cell-btn:hover {
+      background-color: #f1f5f9 !important;
+    }
+
+    .add-acc-bar {
+      background-color: #d6e2ff !important;
+      color: #000000 !important;
+      width: 100%;
+      border: none;
+      border-top: 1px solid #94a3b8;
+      border-bottom: 1px solid #000000;
+      padding: 12px 10px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .summary-top-grid {
+      display: flex;
+      width: 100%;
+      border-bottom: 1.5px solid #000000;
+    }
+    .paid-cell-box {
+      flex: 1 1 50%;
+      background-color: #e6eef2 !important;
+      color: #000000 !important;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 700;
+      border: none;
+      border-left: 1px solid #000000;
+      font-family: Tahoma, Arial, sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .rem-cell-box {
+      flex: 1 1 50%;
+      background-color: #f4a4a4 !important;
+      color: #000000 !important;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .disclosure-toggle-grid {
+      display: flex;
+      width: 100%;
+      background-color: #ffffff !important;
+      border-bottom: 1.5px solid #000000;
+    }
+    .disclosure-btn {
+      flex: 1 1 50%;
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      border: none;
+      padding: 12px 8px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .disclosure-btn:first-child {
+      border-left: 1.5px solid #000000;
+    }
+    .disclosure-btn.active-mode {
+      background-color: #f1f5f9 !important;
+      text-decoration: underline;
+    }
+
+    .archive-actions-grid {
+      display: flex;
+      width: 100%;
+      border-bottom: 1.5px solid #000000;
+      background-color: #eef2f6 !important;
+    }
+    .archive-action-btn {
+      flex: 1 1 50%;
+      border: none;
+      padding: 11px 8px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #0f172a !important;
+    }
+    .archive-action-btn.start-month {
+      background-color: #dbeafe !important;
+      border-left: 1px solid #94a3b8;
+    }
+    .archive-action-btn.open-archive {
+      background-color: #e2e8f0 !important;
+    }
+
+    .share-account-bar {
+      display: none;
+      width: 100%;
+      background-color: #dcfce7 !important;
+      color: #14532d !important;
+      border: none;
+      border-bottom: 1.5px solid #000000;
+      padding: 12px 10px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .share-account-bar.visible {
+      display: flex;
+    }
+
+    .entry-form-box {
+      display: none;
+      padding: 12px;
+      background-color: #f8fafc !important;
+      border-bottom: 1.5px solid #000000;
+    }
+    .entry-form-box.active {
+      display: block;
+    }
+    .form-fields-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .form-input {
+      flex: 1 1 140px;
+      padding: 8px 10px;
+      border: 1.5px solid #334155;
+      border-radius: 5px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    .form-submit-btn {
+      padding: 8px 16px;
+      border: 1.5px solid #000000;
+      border-radius: 5px;
+      background-color: #bbf7d0 !important;
+      color: #000000 !important;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .form-cancel-btn {
+      padding: 8px 12px;
+      border: 1px solid #64748b;
+      border-radius: 5px;
+      background-color: #e2e8f0 !important;
+      color: #000000 !important;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .payments-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #94a3b8;
+    }
+    .payments-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .payment-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 6px 8px;
+      margin-bottom: 5px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .clear-payments-btn {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #dc2626;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* لوحة الأرشيف */
+    .archive-panel {
+      display: none;
+      padding: 10px;
+      background-color: #f8fafc !important;
+      border-bottom: 1.5px solid #000000;
+    }
+    .archive-panel.active {
+      display: block;
+    }
+    .archive-cards-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .archive-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: #1f2225 !important;
+      border: 1px solid #3a3f45;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #f3f4f6 !important;
+      text-align: right;
+    }
+    .archive-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff !important;
+      margin-bottom: 8px;
+    }
+    .archive-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .archive-btn-open {
+      background-color: #16a34a !important;
+      color: #ffffff !important;
+      border: none;
+      border-radius: 5px;
+      padding: 6px 12px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .archive-btn-delete {
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+      border: none;
+      border-radius: 5px;
+      padding: 6px 12px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .archive-month-table-box {
+      margin-top: 10px;
+      max-width: 720px;
+      margin-left: auto;
+      margin-right: auto;
+      background-color: #ffffff !important;
+      border: 1.5px solid #64748b;
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .archive-month-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a !important;
+    }
+
+    /* لوحة مشاركة الحساب */
+    .share-panel {
+      display: none;
+      padding: 12px;
+      background-color: #f0fdf4 !important;
+      border-bottom: 1.5px solid #000000;
+    }
+    .share-panel.active {
+      display: block;
+    }
+    .share-persons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+    .share-person-btn {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border: 1.5px solid #16a34a;
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 0 #bbf7d0;
+    }
+    .share-person-btn.selected {
+      background-color: #16a34a !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 0 #15803d;
+    }
+    .share-person-amt {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+    .share-details-box {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #16a34a;
+    }
+    .share-details-box.active {
+      display: block;
+    }
+    .share-buttons-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .share-channel-btn {
+      flex: 1 1 130px;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1.5px solid #0f172a;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .share-whatsapp { background-color: #22c55e !important; color: #ffffff !important; }
+    .share-sms { background-color: #3b82f6 !important; color: #ffffff !important; }
+    .share-native { background-color: #fef08a !important; color: #000000 !important; }
+    .share-copy { background-color: #e2e8f0 !important; color: #000000 !important; }
+    .share-textarea {
+      width: 100%;
+      min-height: 92px;
+      margin-top: 6px;
+      padding: 8px;
+      border: 1.5px solid #334155;
+      border-radius: 5px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    .status-note {
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155 !important;
+      background-color: #ffffff !important;
+      text-align: center;
+    }
+
+    @media (max-width: 560px) {
+      .home-title-banner { font-size: 20px; }
+      .home-choice-left, .home-choice-right, .add-acc-bar, .disclosure-btn { font-size: 17px; }
+      .ledger-table th, .ledger-table td { font-size: 14px; padding: 5px 3px; }
+      .amount-value-text { font-size: 14px; }
+      .edit-acc-btn, .del-acc-btn { font-size: 10px; padding: 2px 5px; }
+      .date-cell-btn { font-size: 11px; padding: 2px 1px; }
+      .paid-cell-box, .rem-cell-box { font-size: 16px; }
+      .archive-card-title { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <symbol id="ic-ledger" viewBox="0 0 24 24">
+      <rect x="4" y="3" width="16" height="18" rx="2.5" fill="#1e293b"/>
+      <rect x="7" y="7" width="10" height="2.2" rx="1" fill="#e2e8f0"/>
+      <rect x="7" y="11.5" width="7" height="2.2" rx="1" fill="#93c5fd"/>
+      <circle cx="16.5" cy="16.5" r="3" fill="#22c55e"/>
+    </symbol>
+    <symbol id="ic-in" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="4" fill="#15803d"/>
+      <path d="M12 7v7m0 0l-3.5-3.5M12 14l3.5-3.5M6.5 17.5h11" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </symbol>
+    <symbol id="ic-out" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="4" fill="#b91c1c"/>
+      <path d="M12 17V10m0 0l-3.5 3.5M12 10l3.5 3.5M6.5 6.5h11" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </symbol>
+    <symbol id="ic-home" viewBox="0 0 24 24">
+      <path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-8.5z" fill="#334155"/>
+    </symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5" fill="#1d4ed8"/>
+      <path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-paid" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5" fill="#16a34a"/>
+      <path d="M7.5 12.2l3 3 6-6.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </symbol>
+    <symbol id="ic-rem" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5" fill="#dc2626"/>
+      <path d="M12 7.5v5l3.2 1.8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="ic-hide" viewBox="0 0 24 24">
+      <path d="M3 3l18 18M10.6 10.6A2.5 2.5 0 0 0 13.4 13.4M6.5 6.8C4.3 8.2 2.8 10.2 2 12c1.8 4 5.7 6.5 10 6.5 2.1 0 4.1-.6 5.8-1.7M9.9 5.7A10.4 10.4 0 0 1 12 5.5c4.3 0 8.2 2.5 10 6.5-.7 1.6-1.8 3-3.1 4.1" stroke="#334155" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="ic-show" viewBox="0 0 24 24">
+      <path d="M2 12c1.8-4 5.7-6.5 10-6.5s8.2 2.5 10 6.5c-1.8 4-5.7 6.5-10 6.5S3.8 16 2 12z" stroke="#0f172a" stroke-width="2" fill="none"/>
+      <circle cx="12" cy="12" r="3" fill="#2563eb"/>
+    </symbol>
+    <symbol id="ic-edit" viewBox="0 0 24 24">
+      <path d="M4 20h4l10.5-10.5-4-4L4 16v4z" fill="#ca8a04"/>
+    </symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24">
+      <path d="M6 7h12l-1 13H7L6 7zm3-3h6l1 2H8l1-2z" fill="#ffffff"/>
+    </symbol>
+    <symbol id="ic-archive" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="5" rx="1.5" fill="#1d4ed8"/>
+      <path d="M5 9h14v10a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V9z" fill="#93c5fd"/>
+      <path d="M9.5 14h5" stroke="#1e3a8a" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-month" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="2.5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+      <path d="M3 10h18M8 3v4M16 3v4" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-share" viewBox="0 0 24 24">
+      <circle cx="18" cy="5" r="3" fill="#15803d"/>
+      <circle cx="6" cy="12" r="3" fill="#15803d"/>
+      <circle cx="18" cy="19" r="3" fill="#15803d"/>
+      <path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2" stroke="#14532d" stroke-width="2.2"/>
+    </symbol>
+  </svg>
+
+  <div class="app-container" id="debtAppRoot">
+    <!-- الشاشة الأولى -->
+    <div id="homeView">
+      <div class="home-title-banner">
+        <svg class="ui-icon ui-icon-lg"><use href="#ic-ledger"></use></svg>
+        <span>برنامج حساب الديون</span>
+      </div>
+      <div class="home-choices-row">
+        <button type="button" id="btnChoiceReceivable" class="home-choice-left">
+          <svg class="ui-icon ui-icon-lg"><use href="#ic-in"></use></svg>
+          <span>ديون عند الأشخاص</span>
+        </button>
+        <button type="button" id="btnChoicePayable" class="home-choice-right">
+          <svg class="ui-icon ui-icon-lg"><use href="#ic-out"></use></svg>
+          <span>ديون للأشخاص</span>
+        </button>
+      </div>
+      <div class="home-preview-strip">
+        <div class="home-strip-cell" id="homeReceivableSummary">ديون عند الأشخاص — المتبقي: 0</div>
+        <div class="home-strip-cell" id="homePayableSummary">ديون للأشخاص — المتبقي: 0</div>
+      </div>
+      <div class="home-bottom-divider"></div>
+    </div>
+
+    <!-- الشاشة الثانية -->
+    <div class="ledger-view" id="ledgerView">
+      <div class="ledger-top-nav">
+        <button type="button" id="btnGoHome" class="nav-home-btn">
+          <svg class="ui-icon" style="width:14px;height:14px;"><use href="#ic-home"></use></svg>
+          <span>الرئيسية</span>
+        </button>
+        <span id="ledgerSectionTitle">ديون عند الأشخاص</span>
+      </div>
+
+      <table class="ledger-table">
+        <colgroup>
+          <col style="width: 28%;" />
+          <col style="width: 44%;" />
+          <col style="width: 28%;" />
+        </colgroup>
+        <thead>
+          <tr class="ledger-header-row">
+            <th>الاسم</th>
+            <th>المبلغ</th>
+            <th>التاريخ</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerRowsBody"></tbody>
+      </table>
+
+      <button type="button" class="add-acc-bar" id="btnOpenAddForm">
+        <svg class="ui-icon ui-icon-lg"><use href="#ic-plus"></use></svg>
+        <span>اضافة حساب</span>
+      </button>
+
+      <div class="entry-form-box" id="entryFormBox">
+        <div id="entryFormHeading" style="font-size:14px; font-weight:700; margin-bottom:8px;">إضافة حساب جديد</div>
+        <div class="form-fields-row">
+          <input type="text" id="inputAccName" class="form-input" placeholder="الاسم" />
+          <input type="number" id="inputAccAmount" class="form-input" placeholder="المبلغ" min="0" step="any" />
+          <input type="date" id="inputAccDate" class="form-input" />
+          <button type="button" id="btnSubmitEntry" class="form-submit-btn">حفظ</button>
+          <button type="button" id="btnCancelEntry" class="form-cancel-btn">إلغاء</button>
+        </div>
+
+        <div class="payments-drawer" id="paymentsDrawer" style="display:none;">
+          <div class="payments-drawer-head">
+            <span id="paymentsDrawerSummary">سجل الدفعات المخصومة من إجمالي الديون</span>
+            <button type="button" class="clear-payments-btn" id="btnClearPayments">حذف الكل وإرجاع الخصم</button>
+          </div>
+          <div id="paymentsDrawerList"></div>
+        </div>
+      </div>
+
+      <div class="summary-top-grid">
+        <button type="button" class="paid-cell-box" id="btnOpenPayForm" title="اضغط لتسجيل أو حذف مبالغ تم تسليمها">
+          <svg class="ui-icon"><use href="#ic-paid"></use></svg>
+          <span id="paidTextSpan">تم تسليم: 0</span>
+        </button>
+        <div class="rem-cell-box" id="remTotalBox">
+          <svg class="ui-icon"><use href="#ic-rem"></use></svg>
+          <span id="remTextSpan">المتبقى: 0</span>
+        </div>
+      </div>
+
+      <div class="disclosure-toggle-grid">
+        <button type="button" class="disclosure-btn" id="btnHideDisclosure">
+          <svg class="ui-icon"><use href="#ic-hide"></use></svg>
+          <span>اخفا الكشف</span>
+        </button>
+        <button type="button" class="disclosure-btn" id="btnShowDisclosure">
+          <svg class="ui-icon"><use href="#ic-show"></use></svg>
+          <span>عرض الكشف</span>
+        </button>
+      </div>
+
+      <div class="archive-actions-grid">
+        <button type="button" class="archive-action-btn start-month" id="btnOpenArchiveMonthForm">
+          <svg class="ui-icon"><use href="#ic-archive"></use></svg>
+          <span>أرشفة وبدء شهر جديد</span>
+        </button>
+        <button type="button" class="archive-action-btn open-archive" id="btnToggleArchivePanel">
+          <svg class="ui-icon"><use href="#ic-month"></use></svg>
+          <span id="archiveCountLabel">أرشيفات (0)</span>
+        </button>
+      </div>
+
+      <!-- لوحة الأرشيفات -->
+      <div class="archive-panel" id="archivePanel">
+        <div class="archive-cards-list" id="archiveCardsList"></div>
+        <div class="archive-month-table-box" id="archiveMonthTableBox" style="display:none;">
+          <div class="archive-month-header">
+            <span id="selectedArchiveTitle">جدول الشهر</span>
+            <button type="button" class="form-cancel-btn" id="btnCloseArchiveTable">إغلاق الجدول</button>
+          </div>
+          <table class="ledger-table">
+            <colgroup>
+              <col style="width: 34%;" />
+              <col style="width: 36%;" />
+              <col style="width: 30%;" />
+            </colgroup>
+            <thead>
+              <tr class="ledger-header-row">
+                <th>الاسم</th>
+                <th>المبلغ</th>
+                <th>التاريخ</th>
+              </tr>
+            </thead>
+            <tbody id="archiveMonthTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <button type="button" class="share-account-bar" id="btnOpenSharePanel">
+        <svg class="ui-icon"><use href="#ic-share"></use></svg>
+        <span>مشاركة بيانات الحساب</span>
+      </button>
+
+      <div class="share-panel" id="sharePanel">
+        <div style="font-size:14px;font-weight:700;">اضغط على اسم الشخص لمشاركة حسابه فقط:</div>
+        <div class="share-persons-grid" id="sharePersonsGrid"></div>
+        <div class="share-details-box" id="shareDetailsBox">
+          <div id="shareSelectedLabel" style="font-size:13px;font-weight:700;color:#14532d;"></div>
+          <textarea id="shareMessageText" class="share-textarea"></textarea>
+          <div class="share-buttons-row">
+            <button type="button" class="share-channel-btn share-whatsapp" id="btnShareWhatsApp">واتساب</button>
+            <button type="button" class="share-channel-btn share-sms" id="btnShareSMS">الرسائل (SMS)</button>
+            <button type="button" class="share-channel-btn share-native" id="btnShareNative">مشاركة الجهاز</button>
+            <button type="button" class="share-channel-btn share-copy" id="btnCopyShareText">نسخ النص</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-note" id="disclosureStatusNote">
+        عرض جميع الحسابات — «اخفا الكشف» يبقي آخر اسم ومبلغ مضاف فقط.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY_V6 = "najdi_debt_ledger_v6";
+      var STORAGE_KEY_V5 = "najdi_debt_ledger_v5";
+      var STORAGE_KEY_V4 = "najdi_debt_ledger_v4";
+      var STORAGE_KEY_V3 = "najdi_debt_ledger_v3";
+      var activeFormKind = "add";
+      var editingEntryId = null;
+      var openedArchiveId = null;
+      var selectedSharePersonId = null;
+      var memoryState = null;
+
+      function todayISO() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, "0");
+        var d = String(now.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      var LedgerEngine = {
+        createDefaultSection: function () {
+          return { entries: [], payments: [], archives: [], disclosureMode: "all" };
+        },
+        createDefaultState: function () {
+          return {
+            version: 6,
+            currentView: "home",
+            currentSection: "receivable",
+            sections: {
+              receivable: this.createDefaultSection(),
+              payable: this.createDefaultSection()
+            }
+          };
+        },
+        normalize: function (raw) {
+          var base = this.createDefaultState();
+          if (!raw || typeof raw !== "object") return base;
+          base.currentView = raw.currentView === "ledger" ? "ledger" : "home";
+          base.currentSection = raw.currentSection === "payable" ? "payable" : "receivable";
+
+          ["receivable", "payable"].forEach(function (key) {
+            var src = raw.sections && raw.sections[key];
+            if (!src || typeof src !== "object") return;
+            var sec = base.sections[key];
+            sec.disclosureMode = src.disclosureMode === "hidden" ? "hidden" : "all";
+
+            if (Array.isArray(src.entries)) {
+              sec.entries = src.entries.map(function (it, idx) {
+                return {
+                  id: String(it.id || ("e_" + idx + "_" + Date.now())),
+                  name: String(it.name || "بدون اسم"),
+                  amount: Math.max(0, Number(it.amount) || 0),
+                  date: String(it.date || todayISO())
+                };
+              });
+            }
+
+            if (Array.isArray(src.payments)) {
+              sec.payments = src.payments.map(function (p, idx) {
+                return {
+                  id: String(p.id || ("p_" + idx + "_" + Date.now())),
+                  amount: Math.max(0, Number(p.amount) || 0),
+                  appliedAllocations: Array.isArray(p.appliedAllocations) ? p.appliedAllocations : []
+                };
+              });
+            } else if (Number(src.paidTotal) > 0) {
+              var legacyAmt = Math.max(0, Number(src.paidTotal) || 0);
+              var allocs = LedgerEngine.applyPaymentToEntries(sec.entries, legacyAmt);
+              sec.payments.push({ id: "legacy_" + key, amount: legacyAmt, appliedAllocations: allocs });
+            }
+
+            if (Array.isArray(src.archives)) {
+              sec.archives = src.archives.slice();
+            }
+          });
+          return base;
+        },
+        applyPaymentToEntries: function (entries, amount) {
+          var remainingToDeduct = Math.max(0, Number(amount) || 0);
+          var allocations = [];
+          for (var i = 0; i < entries.length && remainingToDeduct > 0; i++) {
+            var currentAmt = Math.max(0, Number(entries[i].amount) || 0);
+            if (currentAmt <= 0) continue;
+            var take = Math.min(currentAmt, remainingToDeduct);
+            entries[i].amount = currentAmt - take;
+            remainingToDeduct -= take;
+            allocations.push({ entryId: entries[i].id, deducted: take });
+          }
+          return allocations;
+        },
+        revertPaymentFromEntries: function (entries, payment) {
+          if (!payment) return;
+          var allocs = payment.appliedAllocations || [];
+          var restoredTotal = 0;
+          for (var i = 0; i < allocs.length; i++) {
+            var al = allocs[i];
+            for (var j = 0; j < entries.length; j++) {
+              if (entries[j].id === al.entryId) {
+                entries[j].amount = (Number(entries[j].amount) || 0) + (Number(al.deducted) || 0);
+                restoredTotal += Number(al.deducted) || 0;
+                break;
+              }
+            }
+          }
+          var leftover = (Number(payment.amount) || 0) - restoredTotal;
+          if (leftover > 0) {
+            if (entries.length > 0) {
+              entries[entries.length - 1].amount = (Number(entries[entries.length - 1].amount) || 0) + leftover;
+            } else {
+              entries.push({ id: "restored_" + Date.now(), name: "مبلغ مسترجع", amount: leftover, date: todayISO() });
+            }
+          }
+        },
+        getTotals: function (sec) {
+          var total = 0;
+          for (var i = 0; i < sec.entries.length; i++) total += Number(sec.entries[i].amount) || 0;
+          var paid = 0;
+          for (var j = 0; j < sec.payments.length; j++) paid += Number(sec.payments[j].amount) || 0;
+          return { total: total, paid: paid, rem: total };
+        }
+      };
+
+      function loadState() {
+        try {
+          if (window.localStorage) {
+            var keys = [STORAGE_KEY_V6, STORAGE_KEY_V5, STORAGE_KEY_V4, STORAGE_KEY_V3, "najdi_debt_ledger_v2"];
+            for (var i = 0; i < keys.length; i++) {
+              var raw = window.localStorage.getItem(keys[i]);
+              if (raw) {
+                memoryState = LedgerEngine.normalize(JSON.parse(raw));
+                if (i > 0) window.localStorage.setItem(STORAGE_KEY_V6, JSON.stringify(memoryState));
+                return memoryState;
+              }
+            }
+          }
+        } catch (e) {}
+        if (!memoryState) memoryState = LedgerEngine.createDefaultState();
+        return memoryState;
+      }
+
+      var state = loadState();
+
+      function saveState() {
+        memoryState = state;
+        try {
+          if (window.localStorage) window.localStorage.setItem(STORAGE_KEY_V6, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function escapeText(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatNum(num) {
+        return (Number(num) || 0).toLocaleString("en-US");
+      }
+
+      function formatArchiveDate(d) {
+        var now = d || new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, "0");
+        var day = String(now.getDate()).padStart(2, "0");
+        return y + "/" + m + "/" + day;
+      }
+
+      function getCurrentSectionData() {
+        return state.sections[state.currentSection] || state.sections.receivable;
+      }
+
+      function closeEntryForm() {
+        editingEntryId = null;
+        var box = document.getElementById("entryFormBox");
+        if (box) box.className = "entry-form-box";
+      }
+
+      function renderPaymentsDrawer(sec) {
+        var drawer = document.getElementById("paymentsDrawer");
+        var list = document.getElementById("paymentsDrawerList");
+        var summary = document.getElementById("paymentsDrawerSummary");
+        if (!drawer || !list || !summary) return;
+        if (activeFormKind !== "pay") {
+          drawer.style.display = "none";
+          return;
+        }
+        drawer.style.display = "block";
+        var totals = LedgerEngine.getTotals(sec);
+        summary.textContent = "سجل الدفعات المخصومة من إجمالي الديون (" + sec.payments.length + " — الإجمالي المسلم: " + totals.paid + ")";
+        if (sec.payments.length === 0) {
+          list.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;padding:4px;">لا توجد دفعات مسجلة.</div>';
+          return;
+        }
+        var html = "";
+        for (var i = 0; i < sec.payments.length; i++) {
+          var p = sec.payments[i];
+          html +=
+            '<div class="payment-row">' +
+              '<span>دفعة رقم ' + (i + 1) + ': <strong>' + escapeText(String(p.amount)) + '</strong></span>' +
+              '<button type="button" class="clear-payments-btn" data-revert-payment="' + escapeText(p.id) + '">حذف وإرجاع</button>' +
+            '</div>';
+        }
+        list.innerHTML = html;
+      }
+
+      function openEntryForm(kind, entryObj, focusDateOnly) {
+        activeFormKind = kind;
+        var box = document.getElementById("entryFormBox");
+        var heading = document.getElementById("entryFormHeading");
+        var nameInput = document.getElementById("inputAccName");
+        var amtInput = document.getElementById("inputAccAmount");
+        var dateInput = document.getElementById("inputAccDate");
+        var submitBtn = document.getElementById("btnSubmitEntry");
+
+        if (kind === "archive") {
+          editingEntryId = null;
+          if (heading) heading.textContent = "أرشفة الشهر الحالي وبدء شهر جديد";
+          if (nameInput) { nameInput.style.display = "block"; nameInput.value = "شهر جديد"; nameInput.placeholder = "اسم الشهر"; }
+          if (amtInput) { amtInput.style.display = "none"; amtInput.value = ""; }
+          if (dateInput) { dateInput.style.display = "none"; dateInput.value = ""; }
+          if (submitBtn) submitBtn.textContent = "أرشفة وبدء جديد";
+        } else if (kind === "pay") {
+          editingEntryId = null;
+          if (heading) heading.textContent = "تسجيل مبلغ تم تسليمه (يُخصم من إجمالي الديون فوراً)";
+          if (nameInput) { nameInput.style.display = "none"; nameInput.value = ""; }
+          if (amtInput) { amtInput.style.display = "block"; amtInput.value = ""; amtInput.placeholder = "المبلغ المسلم"; }
+          if (dateInput) { dateInput.style.display = "none"; dateInput.value = ""; }
+          if (submitBtn) submitBtn.textContent = "تسديد وخصم";
+        } else if (kind === "edit" && entryObj) {
+          editingEntryId = entryObj.id;
+          if (heading) heading.textContent = focusDateOnly ? "تعديل تاريخ الحساب" : "تعديل بيانات الحساب";
+          if (nameInput) { nameInput.style.display = "block"; nameInput.value = entryObj.name || ""; }
+          if (amtInput) { amtInput.style.display = "block"; amtInput.value = String(entryObj.amount || ""); }
+          if (dateInput) { dateInput.style.display = "block"; dateInput.value = entryObj.date || todayISO(); }
+          if (submitBtn) submitBtn.textContent = "تحديث";
+        } else {
+          activeFormKind = "add";
+          editingEntryId = null;
+          if (heading) heading.textContent = "إضافة حساب جديد";
+          if (nameInput) { nameInput.style.display = "block"; nameInput.value = ""; }
+          if (amtInput) { amtInput.style.display = "block"; amtInput.value = ""; }
+          if (dateInput) { dateInput.style.display = "block"; dateInput.value = todayISO(); }
+          if (submitBtn) submitBtn.textContent = "إضافة";
+        }
+
+        if (box) box.className = "entry-form-box active";
+        renderPaymentsDrawer(getCurrentSectionData());
+        if (focusDateOnly && dateInput) dateInput.focus();
+        else if (kind === "pay" && amtInput) amtInput.focus();
+        else if (nameInput) nameInput.focus();
+      }
+
+      function handleSubmitEntry() {
+        var sec = getCurrentSectionData();
+        var nameInput = document.getElementById("inputAccName");
+        var amtInput = document.getElementById("inputAccAmount");
+        var dateInput = document.getElementById("inputAccDate");
+
+        if (activeFormKind === "archive") {
+          var monthLabel = (nameInput ? nameInput.value : "").replace(/^\s+|\s+$/g, "") || "شهر جديد";
+          var totals = LedgerEngine.getTotals(sec);
+          var archiveRecord = {
+            id: "arch_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+            monthName: monthLabel,
+            createdAt: formatArchiveDate(new Date()),
+            entries: JSON.parse(JSON.stringify(sec.entries)),
+            payments: JSON.parse(JSON.stringify(sec.payments)),
+            remaining: totals.rem,
+            paid: totals.paid,
+            total: totals.total + totals.paid,
+            rowsCount: sec.entries.length
+          };
+          sec.archives.unshift(archiveRecord);
+          sec.entries = [];
+          sec.payments = [];
+          selectedSharePersonId = null;
+          closeEntryForm();
+          saveState();
+          renderUI();
+          return;
+        }
+
+        var amountNum = Number(amtInput ? amtInput.value : 0);
+        if (!amtInput || amtInput.value === "" || isNaN(amountNum) || amountNum < 0) {
+          if (amtInput) amtInput.focus();
+          return;
+        }
+
+        var dateVal = (dateInput && dateInput.value) ? dateInput.value : todayISO();
+
+        if (activeFormKind === "pay") {
+          if (amountNum <= 0) { amtInput.focus(); return; }
+          var allocs = LedgerEngine.applyPaymentToEntries(sec.entries, amountNum);
+          sec.payments.push({
+            id: "pay_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+            amount: amountNum,
+            appliedAllocations: allocs
+          });
+        } else if (activeFormKind === "edit" && editingEntryId) {
+          var updatedName = (nameInput ? nameInput.value : "").replace(/^\s+|\s+$/g, "") || "بدون اسم";
+          for (var i = 0; i < sec.entries.length; i++) {
+            if (sec.entries[i].id === editingEntryId) {
+              sec.entries[i].name = updatedName;
+              sec.entries[i].amount = amountNum;
+              sec.entries[i].date = dateVal;
+              break;
+            }
+          }
+        } else {
+          var enteredName = (nameInput ? nameInput.value : "").replace(/^\s+|\s+$/g, "") || "بدون اسم";
+          sec.entries.push({
+            id: "entry_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+            name: enteredName,
+            amount: amountNum,
+            date: dateVal
+          });
+        }
+
+        closeEntryForm();
+        saveState();
+        renderUI();
+      }
+
+      function renderArchivePanel(sec) {
+        var countLabel = document.getElementById("archiveCountLabel");
+        if (countLabel) countLabel.textContent = "أرشيفات (" + sec.archives.length + ")";
+
+        var list = document.getElementById("archiveCardsList");
+        var tableBox = document.getElementById("archiveMonthTableBox");
+        if (!list || !tableBox) return;
+
+        if (!sec.archives || sec.archives.length === 0) {
+          list.innerHTML = '<div style="font-size:13px;color:#475569;text-align:center;padding:8px;">لا توجد أرشيفات محفوظة بعد.</div>';
+          tableBox.style.display = "none";
+          return;
+        }
+
+        var html = "";
+        for (var i = 0; i < sec.archives.length; i++) {
+          var a = sec.archives[i];
+          var dateStr = a.createdAt || formatArchiveDate(new Date());
+          html +=
+            '<div class="archive-card">' +
+              '<div class="archive-card-title">' + escapeText(a.monthName) + ' (أرشف: ' + escapeText(dateStr) + ')</div>' +
+              '<div class="archive-card-actions">' +
+                '<button type="button" class="archive-btn-delete" data-delete-archive="' + escapeText(a.id) + '">حذف من الأرشيف</button>' +
+                '<button type="button" class="archive-btn-open" data-open-archive="' + escapeText(a.id) + '">فتح ومراجعة</button>' +
+              '</div>' +
+            '</div>';
+        }
+        list.innerHTML = html;
+
+        var opened = null;
+        if (openedArchiveId) {
+          for (var j = 0; j < sec.archives.length; j++) {
+            if (sec.archives[j].id === openedArchiveId) { opened = sec.archives[j]; break; }
+          }
+        }
+
+        if (!opened) { tableBox.style.display = "none"; return; }
+
+        tableBox.style.display = "block";
+        document.getElementById("selectedArchiveTitle").textContent = "مراجعة: " + opened.monthName + " (أرشف: " + (opened.createdAt || "") + ")";
+        var tbody = document.getElementById("archiveMonthTbody");
+        if (!opened.entries || opened.entries.length === 0) {
+          tbody.innerHTML = '<tr class="ledger-entry-row"><td colspan="3">لا توجد سطور في هذا الأرشيف</td></tr>';
+        } else {
+          var rHtml = "";
+          for (var k = 0; k < opened.entries.length; k++) {
+            var item = opened.entries[k];
+            rHtml +=
+              '<tr class="ledger-entry-row">' +
+                '<td>' + escapeText(item.name) + '</td>' +
+                '<td>' + escapeText(formatNum(item.amount)) + '</td>' +
+                '<td>' + escapeText(item.date || "") + '</td>' +
+              '</tr>';
+          }
+          tbody.innerHTML = rHtml;
+        }
+      }
+
+      function syncSharePanel(sec) {
+        var grid = document.getElementById("sharePersonsGrid");
+        var detailsBox = document.getElementById("shareDetailsBox");
+        var selectedLabel = document.getElementById("shareSelectedLabel");
+        var textarea = document.getElementById("shareMessageText");
+        if (!grid || !detailsBox || !textarea) return;
+
+        if (!sec.entries || sec.entries.length === 0) {
+          grid.innerHTML = '<div style="font-size:13px;color:#64748b;grid-column:1/-1;">لا توجد حسابات حالياً للمشاركة.</div>';
+          detailsBox.className = "share-details-box";
+          selectedSharePersonId = null;
+          return;
+        }
+
+        var selectedPerson = null;
+        var html = "";
+        for (var i = 0; i < sec.entries.length; i++) {
+          var p = sec.entries[i];
+          var isSel = p.id === selectedSharePersonId;
+          if (isSel) selectedPerson = p;
+          html +=
+            '<button type="button" class="share-person-btn ' + (isSel ? "selected" : "") + '" data-share-person-id="' + escapeText(p.id) + '">' +
+              '<span>' + escapeText(p.name) + '</span>' +
+              '<span class="share-person-amt">' + escapeText(formatNum(p.amount)) + '</span>' +
+            '</button>';
+        }
+        grid.innerHTML = html;
+
+        if (selectedPerson) {
+          var dt = selectedPerson.date || todayISO();
+          detailsBox.className = "share-details-box active";
+          if (selectedLabel) selectedLabel.textContent = "رسالة حساب: " + selectedPerson.name + " (" + formatNum(selectedPerson.amount) + ")";
+          textarea.value =
+            "أخي " + selectedPerson.name + " السلام عليكم ورحمة الله،\n" +
+            "عليك دين (" + selectedPerson.amount + ") من تاريخ " + dt +
+            " لو سمحت نحن بأمس الحاجة إليها ونحن في ظروف راهنة تتطلب الريال الواحد.";
+        } else {
+          detailsBox.className = "share-details-box";
+          if (selectedLabel) selectedLabel.textContent = "";
+          textarea.value = "";
+        }
+      }
+
+      function renderUI() {
+        var homeView = document.getElementById("homeView");
+        var ledgerView = document.getElementById("ledgerView");
+
+        var recTotals = LedgerEngine.getTotals(state.sections.receivable);
+        var payTotals = LedgerEngine.getTotals(state.sections.payable);
+
+        document.getElementById("homeReceivableSummary").textContent = "ديون عند الأشخاص — المتبقي: " + formatNum(recTotals.rem);
+        document.getElementById("homePayableSummary").textContent = "ديون للأشخاص — المتبقي: " + formatNum(payTotals.rem);
+
+        if (state.currentView !== "ledger") {
+          homeView.style.display = "block";
+          ledgerView.className = "ledger-view";
+          ledgerView.style.display = "none";
+          return;
+        }
+
+        homeView.style.display = "none";
+        ledgerView.className = "ledger-view active";
+        ledgerView.style.display = "block";
+
+        var sec = getCurrentSectionData();
+        var isReceivable = state.currentSection !== "payable";
+        document.getElementById("ledgerSectionTitle").textContent = isReceivable ? "ديون عند الأشخاص" : "ديون للأشخاص";
+
+        var shareBar = document.getElementById("btnOpenSharePanel");
+        var sharePanel = document.getElementById("sharePanel");
+        shareBar.className = isReceivable ? "share-account-bar visible" : "share-account-bar";
+        if (!isReceivable && sharePanel) sharePanel.className = "share-panel";
+
+        var visibleEntries = sec.disclosureMode === "hidden"
+          ? (sec.entries.length > 0 ? [sec.entries[sec.entries.length - 1]] : [])
+          : sec.entries.slice();
+
+        var tbody = document.getElementById("ledgerRowsBody");
+        if (visibleEntries.length === 0) {
+          tbody.innerHTML = '<tr class="ledger-entry-row"><td></td><td></td><td></td></tr>';
+        } else {
+          var htmlRows = "";
+          for (var i = 0; i < visibleEntries.length; i++) {
+            var row = visibleEntries[i];
+            var dt = row.date || todayISO();
+            htmlRows +=
+              '<tr class="ledger-entry-row">' +
+                '<td>' + escapeText(row.name) + '</td>' +
+                '<td>' +
+                  '<div class="amount-cell-inner">' +
+                    '<span class="amount-value-text">' + escapeText(formatNum(row.amount)) + '</span>' +
+                    '<div class="row-actions-group">' +
+                      '<button type="button" class="edit-acc-btn" data-edit-id="' + escapeText(row.id) + '">' +
+                        '<svg class="ui-icon" style="width:11px;height:11px;"><use href="#ic-edit"></use></svg>' +
+                        '<span>تعديل</span>' +
+                      '</button>' +
+                      '<button type="button" class="del-acc-btn" data-delete-id="' + escapeText(row.id) + '">' +
+                        '<svg class="ui-icon" style="width:11px;height:11px;"><use href="#ic-trash"></use></svg>' +
+                        '<span>حذف</span>' +
+                      '</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</td>' +
+                '<td>' +
+                  '<button type="button" class="date-cell-btn" data-date-id="' + escapeText(row.id) + '" title="اضغط لتعديل التاريخ">' +
+                    escapeText(dt) +
+                  '</button>' +
+                '</td>' +
+              '</tr>';
+          }
+          tbody.innerHTML = htmlRows;
+        }
+
+        var totals = LedgerEngine.getTotals(sec);
+        document.getElementById("paidTextSpan").textContent = "تم تسليم: " + formatNum(totals.paid);
+        document.getElementById("remTextSpan").textContent = "المتبقى: " + formatNum(totals.rem);
+
+        var hideBtn = document.getElementById("btnHideDisclosure");
+        var showBtn = document.getElementById("btnShowDisclosure");
+        hideBtn.className = sec.disclosureMode === "hidden" ? "disclosure-btn active-mode" : "disclosure-btn";
+        showBtn.className = sec.disclosureMode === "all" ? "disclosure-btn active-mode" : "disclosure-btn";
+
+        document.getElementById("disclosureStatusNote").textContent = sec.disclosureMode === "hidden"
+          ? "الكشف مخفي: يظهر آخر حساب مضاف فقط (" + visibleEntries.length + " من " + sec.entries.length + ")."
+          : "الكشف معروض: إجمالي الديون " + formatNum(totals.total) + " | تم تسليم " + formatNum(totals.paid) + " | المتبقي " + formatNum(totals.rem) + ".";
+
+        renderPaymentsDrawer(sec);
+        renderArchivePanel(sec);
+        if (isReceivable) syncSharePanel(sec);
+      }
+
+      document.getElementById("btnChoiceReceivable").addEventListener("click", function () {
+        state.currentSection = "receivable"; state.currentView = "ledger"; openedArchiveId = null; closeEntryForm(); saveState(); renderUI();
+      });
+      document.getElementById("btnChoicePayable").addEventListener("click", function () {
+        state.currentSection = "payable"; state.currentView = "ledger"; openedArchiveId = null; closeEntryForm(); saveState(); renderUI();
+      });
+      document.getElementById("btnGoHome").addEventListener("click", function () {
+        state.currentView = "home"; closeEntryForm(); saveState(); renderUI();
+      });
+      document.getElementById("btnOpenAddForm").addEventListener("click", function () { openEntryForm("add"); });
+      document.getElementById("btnOpenPayForm").addEventListener("click", function () { openEntryForm("pay"); });
+      document.getElementById("btnOpenArchiveMonthForm").addEventListener("click", function () { openEntryForm("archive"); });
+
+      document.getElementById("btnToggleArchivePanel").addEventListener("click", function () {
+        var panel = document.getElementById("archivePanel");
+        panel.className = panel.className === "archive-panel active" ? "archive-panel" : "archive-panel active";
+        renderArchivePanel(getCurrentSectionData());
+      });
+
+      document.getElementById("archiveCardsList").addEventListener("click", function (ev) {
+        var el = ev.target;
+        var list = document.getElementById("archiveCardsList");
+        while (el && el !== list) {
+          var openId = el.getAttribute("data-open-archive");
+          if (openId) { openedArchiveId = openId; renderArchivePanel(getCurrentSectionData()); return; }
+          var delId = el.getAttribute("data-delete-archive");
+          if (delId) {
+            var sec = getCurrentSectionData();
+            sec.archives = sec.archives.filter(function (a) { return a.id !== delId; });
+            if (openedArchiveId === delId) openedArchiveId = null;
+            saveState(); renderUI(); return;
+          }
+          el = el.parentNode;
+        }
+      });
+
+      document.getElementById("btnCloseArchiveTable").addEventListener("click", function () {
+        openedArchiveId = null; renderArchivePanel(getCurrentSectionData());
+      });
+
+      document.getElementById("btnOpenSharePanel").addEventListener("click", function () {
+        var sec = getCurrentSectionData(); syncSharePanel(sec);
+        var panel = document.getElementById("sharePanel");
+        panel.className = panel.className === "share-panel active" ? "share-panel" : "share-panel active";
+      });
+
+      document.getElementById("sharePersonsGrid").addEventListener("click", function (ev) {
+        var el = ev.target;
+        var grid = document.getElementById("sharePersonsGrid");
+        while (el && el !== grid) {
+          var personId = el.getAttribute("data-share-person-id");
+          if (personId) { selectedSharePersonId = personId; syncSharePanel(getCurrentSectionData()); return; }
+          el = el.parentNode;
+        }
+      });
+
+      document.getElementById("btnShareWhatsApp").addEventListener("click", function () {
+        var txt = encodeURIComponent(document.getElementById("shareMessageText").value || "");
+        window.open("https://wa.me/?text=" + txt, "_blank");
+      });
+      document.getElementById("btnShareSMS").addEventListener("click", function () {
+        var txt = encodeURIComponent(document.getElementById("shareMessageText").value || "");
+        window.location.href = "sms:?body=" + txt;
+      });
+      document.getElementById("btnShareNative").addEventListener("click", function () {
+        var text = document.getElementById("shareMessageText").value || "";
+        if (navigator.share) navigator.share({ title: "بيانات الحساب", text: text }).catch(function () {});
+        else alert("مشاركة النظام غير مدعومة في هذا المتصفح، استخدم واتساب أو الرسائل أو نسخ النص.");
+      });
+      document.getElementById("btnCopyShareText").addEventListener("click", function () {
+        var ta = document.getElementById("shareMessageText");
+        if (!ta) return;
+        ta.select();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value);
+          else document.execCommand("copy");
+          alert("تم نسخ الرسالة.");
+        } catch (e) {}
+      });
+
+      document.getElementById("btnSubmitEntry").addEventListener("click", handleSubmitEntry);
+      document.getElementById("btnCancelEntry").addEventListener("click", closeEntryForm);
+
+      document.getElementById("paymentsDrawerList").addEventListener("click", function (ev) {
+        var payId = ev.target.getAttribute("data-revert-payment");
+        if (!payId) return;
+        var sec = getCurrentSectionData();
+        var nextPayments = [];
+        for (var i = 0; i < sec.payments.length; i++) {
+          if (sec.payments[i].id === payId) LedgerEngine.revertPaymentFromEntries(sec.entries, sec.payments[i]);
+          else nextPayments.push(sec.payments[i]);
+        }
+        sec.payments = nextPayments; saveState(); renderUI();
+      });
+
+      document.getElementById("btnClearPayments").addEventListener("click", function () {
+        var sec = getCurrentSectionData();
+        for (var i = 0; i < sec.payments.length; i++) LedgerEngine.revertPaymentFromEntries(sec.entries, sec.payments[i]);
+        sec.payments = []; saveState(); renderUI();
+      });
+
+      document.getElementById("btnHideDisclosure").addEventListener("click", function () {
+        getCurrentSectionData().disclosureMode = "hidden"; saveState(); renderUI();
+      });
+      document.getElementById("btnShowDisclosure").addEventListener("click", function () {
+        getCurrentSectionData().disclosureMode = "all"; saveState(); renderUI();
+      });
+
+      document.getElementById("ledgerRowsBody").addEventListener("click", function (ev) {
+        var target = ev.target;
+        var tbodyEl = document.getElementById("ledgerRowsBody");
+        while (target && target !== tbodyEl) {
+          var editId = target.getAttribute("data-edit-id");
+          if (editId) {
+            var secEdit = getCurrentSectionData();
+            for (var j = 0; j < secEdit.entries.length; j++) {
+              if (secEdit.entries[j].id === editId) { openEntryForm("edit", secEdit.entries[j], false); break; }
+            }
+            return;
+          }
+          var dateId = target.getAttribute("data-date-id");
+          if (dateId) {
+            var secDt = getCurrentSectionData();
+            for (var k = 0; k < secDt.entries.length; k++) {
+              if (secDt.entries[k].id === dateId) { openEntryForm("edit", secDt.entries[k], true); break; }
+            }
+            return;
+          }
+          var delId = target.getAttribute("data-delete-id");
+          if (delId) {
+            var sec = getCurrentSectionData();
+            sec.entries = sec.entries.filter(function (e) { return e.id !== delId; });
+            if (editingEntryId === delId) closeEntryForm();
+            if (selectedSharePersonId === delId) selectedSharePersonId = null;
+            saveState(); renderUI(); return;
+          }
+          target = target.parentNode;
+        }
+      });
+
+      renderUI();
+    })();
+  </script>
+</body>
+</html>
